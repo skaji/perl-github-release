@@ -8,7 +8,8 @@
   "x_static_install": 1,
   "prereqs": {
     "runtime": {
-      "requires": {
+      "recommends": {
+        "HTTP::Tinyish": "0"
       }
     }
   }
