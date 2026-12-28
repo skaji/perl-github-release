@@ -9,7 +9,6 @@
   "prereqs": {
     "runtime": {
       "requires": {
-        "HTTP::Tinyish": "0"
       }
     }
   }
