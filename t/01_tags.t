@@ -31,8 +31,14 @@ HTML
 }, 'MockHTTP';
 my $release = GitHub::Release->new(http => $http, http_no_redirect => $http);
 
-eval { $release->get_latest_assets($url) };
-like $@, qr/no release found/, 'stop before fetching assets when there is no release';
+is $release->get_latest_tag($url), undef, 'no latest tag when there is no release';
+is_deeply [$release->get_latest_assets($url)], [], 'skip fetching assets when there is no release';
+
+{
+    local $redirect->{status} = 404;
+    eval { $release->get_latest_assets($url) };
+    like $@, qr/^404, /, 'propagate HTTP errors from the latest release lookup';
+}
 
 $redirect->{headers}{location} = "$url/releases/tag/pkg/v1.2.3?preview=1";
 is $release->get_latest_tag($url), 'pkg/v1.2.3', 'preserve the full tag in redirects';

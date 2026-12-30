@@ -45,11 +45,12 @@ sub get_latest_tag ($self, $url) {
     if ($res->{status} !~ /^3/) {
         die "$res->{status}, $url\n";
     }
-    return tag_from_url($res->{headers}{location}) // die "no release found, $url\n";
+    return scalar tag_from_url($res->{headers}{location});
 }
 
 sub get_latest_assets ($self, $url) {
     my $tag = $self->get_latest_tag($url);
+    return () unless defined $tag;
     $self->get_assets($url, $tag);
 }
 

@@ -24,6 +24,9 @@ my @asset = $release->get_latest_assets($url);
 # ]
 ```
 
+If there is no latest release, `get_latest_tag` returns `undef` and
+`get_latest_assets` returns an empty list.
+
 # Install
 
 ```
