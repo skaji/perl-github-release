@@ -13,6 +13,12 @@ sub new ($class, %argv) {
     bless { http => $http, http_no_redirect => $http_no_redirect }, $class;
 }
 
+my sub tag_from_url ($url) {
+    return unless defined $url && $url =~ m{\A[^?#]*?/releases/tag/([^?#]+)};
+    # GitHub may encode slashes in release links but leave them literal in redirects.
+    return $1 =~ s{%2F}{/}igr;
+}
+
 sub get_tags ($self, $url) {
     $url = "$url/releases";
     my $res = $self->{http}->get($url);
@@ -20,7 +26,7 @@ sub get_tags ($self, $url) {
         die "$res->{status}, $url\n";
     }
     my @href = $res->{content} =~ m{ href="(.+?)" }xgi;
-    map { m{/releases/tag/([^/]+)} ? $1 : () } @href;
+    map { tag_from_url($_) } @href;
 }
 
 sub get_assets ($self, $url, $tag) {
@@ -39,8 +45,7 @@ sub get_latest_tag ($self, $url) {
     if ($res->{status} !~ /^3/) {
         die "$res->{status}, $url\n";
     }
-    my $loc = $res->{headers}{location};
-    (split /\//, $loc)[-1];
+    return tag_from_url($res->{headers}{location}) // die "no release found, $url\n";
 }
 
 sub get_latest_assets ($self, $url) {
